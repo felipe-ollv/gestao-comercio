@@ -4,6 +4,7 @@ import { Link, useLocation } from "react-router-dom";
 import BottomNavigation from "@mui/material/BottomNavigation";
 import BottomNavigationAction from "@mui/material/BottomNavigationAction";
 import Paper from "@mui/material/Paper";
+import Box from "@mui/material/Box";
 
 import { useUser } from "context/user.context";
 import { AppRoute } from "routes";
@@ -43,6 +44,17 @@ function MobileTabbar({ routes }: MobileTabbarProps) {
     [groups, routes, userRole]
   );
 
+  const tabRoutes = useMemo(() => {
+    const homeRoute = visibleRoutes.find((route) => route.key === "dashboard");
+    const otherRoutes = visibleRoutes.filter((route) => route.key !== "dashboard");
+
+    if (homeRoute) {
+      otherRoutes.splice(Math.floor(otherRoutes.length / 2), 0, homeRoute);
+    }
+
+    return otherRoutes;
+  }, [visibleRoutes]);
+
   return (
     <Paper
       elevation={8}
@@ -77,7 +89,7 @@ function MobileTabbar({ routes }: MobileTabbarProps) {
             "& .MuiBottomNavigationAction-root.Mui-selected .MuiBottomNavigationAction-label": {
               color: `${selectedColor} !important`,
             },
-            "& .MuiBottomNavigationAction-root.Mui-selected .MuiSvgIcon-root, & .MuiBottomNavigationAction-root.Mui-selected .material-icons": {
+            "& .MuiBottomNavigationAction-root.Mui-selected:not(.mobile-home-action) .MuiSvgIcon-root, & .MuiBottomNavigationAction-root.Mui-selected:not(.mobile-home-action) .material-icons": {
               color: `${selectedColor} !important`,
             },
             "& .MuiBottomNavigationAction-label": {
@@ -86,17 +98,45 @@ function MobileTabbar({ routes }: MobileTabbarProps) {
               letterSpacing: 0,
               whiteSpace: "nowrap",
             },
+            "& .mobile-home-action": {
+              overflow: "visible",
+              "& .mobile-home-icon": {
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                width: 64,
+                height: 48,
+                borderRadius: "50%",
+                mt: "-22px",
+                mb: "6px",
+                backgroundColor: "background.paper",
+                transition: theme.transitions.create(["background-color", "box-shadow"]),
+                "& .material-icons, & .MuiSvgIcon-root": {
+                  fontSize: "28px !important",
+                },
+              },
+              "&.Mui-selected .mobile-home-icon": {
+                backgroundColor: selectedColor,
+                color: `${theme.palette.common.white} !important`,
+                boxShadow: "0 4px 12px rgba(26, 115, 232, 0.3)",
+                "& .material-icons, & .MuiSvgIcon-root": {
+                  color: `${theme.palette.common.white} !important`,
+                },
+              },
+            },
           };
         }}
       >
-        {visibleRoutes.map((route) => (
+        {tabRoutes.map((route) => (
           <BottomNavigationAction
             key={route.key}
             component={Link}
             to={route.route || "/"}
             value={route.route}
+            className={route.key === "dashboard" ? "mobile-home-action" : undefined}
+            aria-current={route.route === pathname ? "page" : undefined}
             label={routeLabels[route.key] || route.name}
-            icon={route.icon}
+            icon={route.key === "dashboard" ? <Box className="mobile-home-icon">{route.icon}</Box> : route.icon}
           />
         ))}
       </BottomNavigation>
