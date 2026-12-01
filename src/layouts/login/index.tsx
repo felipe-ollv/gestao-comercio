@@ -163,7 +163,7 @@ function Login() {
                 {mode === "register" && (
                   <>
                     <TextField
-                      label="Nome da adega"
+                      label="Nome do comércio"
                       fullWidth
                       required
                       margin="normal"
